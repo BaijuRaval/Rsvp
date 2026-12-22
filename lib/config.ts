@@ -25,7 +25,7 @@ export const wedding = {
     { src: '/art/groom.webp', caption: 'The groom' },
   ],
   // WhatsApp number for RSVP replies, digits with country code. Empty = nothing is sent.
-  whatsapp: '',
+  whatsapp: '919586439106',
 };
 export const day = (iso: string) => new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' }).format(new Date(iso));
 export const calendar = (e: { name: string; start: string; place: string }) => {
