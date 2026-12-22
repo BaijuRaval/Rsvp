@@ -8,7 +8,7 @@ import { wedding } from '@/lib/config';
 
 const title = `${wedding.groom.name} & ${wedding.bride.name} · Wedding Invitation`;
 export const metadata: Metadata = { title, description: `You are invited to our wedding in ${wedding.city}.`, openGraph: { title }, icons: { icon: 'data:,' } };
-export const viewport: Viewport = { themeColor: '#fff7ea' };
+export const viewport: Viewport = { themeColor: '#5a0f1c' };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return <html lang="en"><body>{children}</body></html>;
 }
