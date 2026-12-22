@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Couple, Diya, Divider, Ganesha, Toran } from './Art';
+import { Couple, Diya, Divider, Ganesha } from './Art';
 import Countdown from './Countdown';
 import Gallery from './Gallery';
 import Music, { type MusicHandle } from './Music';
@@ -38,7 +38,7 @@ export default function Invitation() {
       <Music ref={music} />
       <main ref={root} inert={!opened}>
         <section className="hero">
-          <Toran />
+          <img className="arch-top" src="/art/arch.webp" alt="" />
           <Ganesha />
           <p className="hindi" lang="hi">॥ श्री गणेशाय नमः ॥</p>
           <p className="shloka hindi" lang="sa">वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ ।<br />निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥</p>
