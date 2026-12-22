@@ -1,13 +1,11 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Couple, Diya, Divider, Ganesha } from './Art';
 import Countdown from './Countdown';
 import Gallery from './Gallery';
 import Music, { type MusicHandle } from './Music';
 import Opening from './Opening';
-import Petals from './Petals';
 import Rsvp from './Rsvp';
 import ScratchCard from './ScratchCard';
 import { calendar, day, directions, wedding, when } from '@/lib/config';
@@ -23,18 +21,14 @@ export default function Invitation() {
   useEffect(() => {
     document.body.style.overflow = opened ? '' : 'hidden';
     if (!opened || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    gsap.registerPlugin(ScrollTrigger);
     const ctx = gsap.context(() => {
       gsap.from('.hero > *:not(.toran)', { opacity: 0, y: 40, duration: 1, stagger: 0.22, delay: 0.3, ease: 'power3.out' });
-      gsap.utils.toArray<HTMLElement>('.reveal').forEach((el) =>
-        gsap.from(el, { opacity: 0, y: 48, duration: 0.9, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 90%' } }));
           }, root);
     return () => ctx.revert();
   }, [opened]);
   return (
     <>
       <Opening onStart={() => music.current?.play()} onOpen={() => setOpened(true)} />
-      <Petals />
       <Music ref={music} />
       <main ref={root} inert={!opened}>
         <section className="hero">
