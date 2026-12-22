@@ -3,6 +3,8 @@ import '@fontsource/cormorant-garamond/400.css';
 import '@fontsource/cormorant-garamond/600.css';
 import '@fontsource/great-vibes/400.css';
 import '@fontsource/tiro-devanagari-hindi/400.css';
+import '@fontsource/jost/400.css';
+import '@fontsource/jost/500.css';
 import './globals.css';
 import { wedding } from '@/lib/config';
 

@@ -11,7 +11,6 @@ export function Toran() {
     </div>
   );
 }
-export const Divider = () => <div className="divider" aria-hidden="true">❖</div>;
 
 export function Ganesha({ className = 'ganesha' }: { className?: string }) {
   return <img className={className} src="/art/ganesha.webp" alt="Lord Ganesha" />;

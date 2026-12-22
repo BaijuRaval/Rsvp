@@ -1,25 +1,24 @@
 'use client';
 import { useRef, useState } from 'react';
-import { Couple, Diya, Ganesha } from './Art';
 import { wedding } from '@/lib/config';
-
-const Photo = ({ i }: { i: number }) => wedding.photos[i]
-  ? <img src={wedding.photos[i]} alt={`Memory ${i + 1}`} />
-  : <span className={`placeholder p${i % 3}`}>{[<Couple />, <Ganesha />, <Diya />, <Couple only="bride" />, <img src="/art/mandap.webp" alt="Wedding mandap" />, <Couple only="groom" />][i % 6]}<em>{['Together', 'Blessings', 'Light', 'The bride', 'Mandap', 'The groom'][i % 6]}</em></span>;
 
 export default function Gallery() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState(0);
+  const photo = wedding.photos[index];
   const step = (d: number) => setIndex((i) => (i + d + wedding.photos.length) % wedding.photos.length);
   return (
     <>
       <div className="gallery">
-        {wedding.photos.map((_, i) => (
-          <button key={i} className="frame reveal" aria-label={wedding.photos[i] ? `Open photo ${i + 1}` : `${['Together', 'Blessings', 'Light', 'The bride', 'Mandap', 'The groom'][i % 6]}, open`} onClick={() => { setIndex(i); dialog.current?.showModal(); }}><Photo i={i} /></button>
+        {wedding.photos.map((p, i) => (
+          <button key={p.src} className="polaroid rise" aria-label={`${p.caption}, open`} onClick={() => { setIndex(i); dialog.current?.showModal(); }}>
+            <img src={p.src} alt="" loading="lazy" /><span>{p.caption}</span>
+          </button>
         ))}
       </div>
       <dialog ref={dialog} className="lightbox" aria-label="Photo viewer">
-        <div className="frame"><Photo i={index} /></div>
+        <img src={photo.src} alt={photo.caption} />
+        <p>{photo.caption}</p>
         <div className="row">
           <button onClick={() => step(-1)} aria-label="Previous photo">‹</button>
           <button onClick={() => dialog.current?.close()}>Close</button>

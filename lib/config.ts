@@ -13,12 +13,20 @@ export const wedding = {
     { name: 'Wedding', icon: '❖', start: '2027-02-16T19:00:00+05:30', place: 'Lotus Lawn, Ahmedabad', text: 'The pheras under the mandap, with your blessings.' },
     { name: 'Reception', icon: '✦', start: '2027-02-17T19:00:00+05:30', place: 'Lotus Lawn, Ahmedabad', text: 'Dinner and good wishes for the newlyweds.' },
   ],
-  // Put photo paths here (files in /public), e.g. '/photos/1.jpg'. Empty = drawn placeholder.
-  photos: ['', '', '', '', '', ''] as string[],
+  hashtag: '#AaravWedsDiya',
+  quote: 'Two hearts, one journey, tied with a sacred thread and a garland of flowers.',
+  // Gallery: replace with your own photos (put files in /public).
+  photos: [
+    { src: '/video/couple.jpg', caption: 'Together' },
+    { src: '/art/couple.webp', caption: 'Our day' },
+    { src: '/art/mandap.webp', caption: 'The mandap' },
+    { src: '/video/door.jpg', caption: 'Welcome' },
+    { src: '/art/bride.webp', caption: 'The bride' },
+    { src: '/art/groom.webp', caption: 'The groom' },
+  ],
   // WhatsApp number for RSVP replies, digits with country code. Empty = nothing is sent.
   whatsapp: '',
 };
-export const when = (iso: string) => new Intl.DateTimeFormat('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(new Date(iso));
 export const day = (iso: string) => new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' }).format(new Date(iso));
 export const calendar = (e: { name: string; start: string; place: string }) => {
   const f = (t: number) => new Date(t).toISOString().replace(/[-:]|\.\d{3}/g, '');
@@ -26,3 +34,5 @@ export const calendar = (e: { name: string; start: string; place: string }) => {
   return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(e.name)}&dates=${f(s)}/${f(s + 3 * 3600e3)}&location=${encodeURIComponent(e.place)}`;
 };
 export const directions = (place: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
+export const date = (iso: string) => new Intl.DateTimeFormat('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }).format(new Date(iso));
+export const clock = (iso: string) => new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' }).format(new Date(iso)).toUpperCase();

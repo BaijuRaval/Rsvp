@@ -1,17 +1,20 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { Couple, Diya, Divider, Ganesha } from './Art';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Couple, Diya, Ganesha } from './Art';
 import Countdown from './Countdown';
+import { Corners, EventArt, Lantern, Ornament } from './Decor';
 import Gallery from './Gallery';
 import Music, { type MusicHandle } from './Music';
 import Opening from './Opening';
 import Rsvp from './Rsvp';
 import ScratchCard from './ScratchCard';
-import { calendar, day, directions, wedding, when } from '@/lib/config';
+import Venues from './Venues';
+import { calendar, clock, date, day, directions, wedding } from '@/lib/config';
 
-const Head = ({ kicker, title }: { kicker: string; title: string }) => (
-  <header className="reveal"><p className="kicker">{kicker}</p><h2>{title}</h2><Divider /></header>
+const Head = ({ kicker, title, text }: { kicker: string; title: string; text?: string }) => (
+  <header className="head"><Ornament /><p className="kicker">{kicker}</p><h2>{title}</h2>{text && <p className="lead">{text}</p>}</header>
 );
 
 export default function Invitation() {
@@ -21,11 +24,18 @@ export default function Invitation() {
   useEffect(() => {
     document.body.style.overflow = opened ? '' : 'hidden';
     if (!opened || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    gsap.registerPlugin(ScrollTrigger);
+    // Movement only, never opacity: text is always fully readable.
     const ctx = gsap.context(() => {
-      gsap.from('.hero > *:not(.toran)', { opacity: 0, y: 40, duration: 1, stagger: 0.22, delay: 0.3, ease: 'power3.out' });
-          }, root);
-    return () => ctx.revert();
+      gsap.from('.hero .names > *', { y: 34, duration: 1, stagger: 0.15, ease: 'power3.out' });
+      gsap.from('.hero .altar', { scale: 0.86, duration: 1.6, ease: 'power2.out' });
+      gsap.utils.toArray<HTMLElement>('.rise').forEach((el) =>
+        gsap.from(el, { y: 60, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 95%' } }));
+    }, root);
+    const refresh = setTimeout(() => ScrollTrigger.refresh(), 1200);
+    return () => { clearTimeout(refresh); ctx.revert(); };
   }, [opened]);
+  const { groom, bride } = wedding;
   return (
     <>
       <Opening onStart={() => music.current?.play()} onOpen={() => setOpened(true)} />
@@ -33,55 +43,102 @@ export default function Invitation() {
       <main ref={root} inert={!opened}>
         <section className="hero">
           <img className="arch-top" src="/art/arch.webp" alt="" />
-          <Ganesha />
-          <p className="hindi" lang="hi">॥ श्री गणेशाय नमः ॥</p>
-          <p className="shloka hindi" lang="sa">वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ ।<br />निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥</p>
-          <h1><span>{wedding.groom.name}</span><i>&amp;</i><span>{wedding.bride.name}</span></h1>
-          <p>are getting married</p>
-          <p className="date">{day(wedding.date)} · {wedding.city}</p>
+          <Lantern className="left" /><Lantern className="right" />
+          <div className="names">
+            <p className="hindi" lang="hi">॥ श्री गणेशाय नमः ॥</p>
+            <h1><span>{groom.name}</span><i>&amp;</i><span>{bride.name}</span></h1>
+            <p className="caps">are getting married</p>
+            <p className="date">{day(wedding.date)} · {wedding.city}</p>
+          </div>
+          <div className="altar">
+            <Ganesha />
+            <div className="diyas"><Diya /><Diya /></div>
+          </div>
           <a className="scroll" href="#welcome">Scroll ↓</a>
         </section>
-        <section id="welcome">
-          <div className="portrait reveal">{wedding.couplePhoto ? <img src={wedding.couplePhoto} alt="The couple" /> : <video src="/video/couple.mp4" poster="/video/couple.jpg" autoPlay muted loop playsInline preload="metadata" aria-label="The couple under floating lanterns" />}</div>
-          <div className="diyas reveal"><Diya /><Diya /><Diya /></div>
-          <p className="welcome reveal">With happy hearts we invite you to celebrate with us. Your presence and blessings will make these days complete.</p>
+
+        <section id="welcome" className="blush">
+          <Ornament />
+          <p className="shloka hindi" lang="sa">वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ ।<br />निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥</p>
+          <p className="welcome rise">With immense happiness we invite you to celebrate with us. Your presence and blessings will make these days complete.</p>
+          <div className="portrait rise"><video src="/video/couple.mp4" poster="/video/couple.jpg" autoPlay muted loop playsInline preload="metadata" aria-label="The couple under floating lanterns" /></div>
         </section>
-        <section>
-          <Head kicker="Two families, one story" title="The Couple" />
-          <div className="couple">
-            {[['The Groom', wedding.groom], ['The Bride', wedding.bride]].map(([role, p]) => {
-              const person = p as typeof wedding.groom;
-              return <article className="card arch reveal" key={role as string}><div className="initial">{person.photo ? <img src={person.photo} alt={person.name} /> : <Couple only={role === 'The Groom' ? 'groom' : 'bride'} />}</div><p className="kicker">{role as string}</p><h3>{person.name}</h3><p>{person.family}</p></article>;
-            })}
+
+        <section className="blush">
+          <div className="panel ivory">
+            <Corners />
+            <Head kicker="Getting to know us" title="Meet the Couple" text="Two hearts, one beautiful journey together." />
+            <p className="tag">{wedding.hashtag}</p>
+            <div className="couple">
+              {([['The Groom', groom, 'groom'], ['The Bride', bride, 'bride']] as const).map(([role, p, who]) => (
+                <article className="person rise" key={who}>
+                  <div className="niche">{p.photo ? <img src={p.photo} alt={p.name} /> : <Couple only={who} />}</div>
+                  <p className="caps gold">{role}</p><h3>{p.name}</h3><p>{p.family}</p>
+                </article>
+              ))}
+            </div>
+            <p className="quote">“{wedding.quote}”</p>
           </div>
         </section>
-        <section><Head kicker="A little surprise" title="Save the Date" /><div className="reveal"><ScratchCard /></div></section>
-        <section><Head kicker="Counting down" title="Until we say yes" /><Countdown /></section>
-        <section><Head kicker="Captured moments" title="Our Memories" /><Gallery /></section>
-        <section><img className="baraat reveal" src="/art/baraat.webp" alt="Painting of a royal wedding procession" /></section>
-        <section>
-          <Head kicker="Celebrations" title="Wedding Functions" />
+
+        <section className="peach">
+          <Corners />
+          <Head kicker="A little surprise" title="Save the Date" text="Scratch the golden card to see the day our forever begins." />
+          <div className="rise"><ScratchCard /></div>
+        </section>
+
+        <section className="mint">
+          <Head kicker="Counting down" title="To our new beginning" />
+          <Countdown />
+        </section>
+
+        <section className="pattern">
+          <Head kicker="Captured moments" title="Photo Memories" />
+          <Gallery />
+        </section>
+
+        <section className="ivory"><img className="baraat rise" src="/art/baraat.webp" alt="Painting of a royal wedding procession" loading="lazy" /></section>
+
+        <section className="ivory">
+          <Head kicker="Celebrations" title="Wedding Functions" text="We would love to see you at each one." />
           <div className="events">
-            {wedding.events.map((e) => (
-              <article className="card reveal" key={e.name}>
-                <div className="icon" aria-hidden="true">{e.icon}</div>
+            {wedding.events.map((e, i) => (
+              <article className={`panel event tone${i % 5} rise`} key={e.name}>
+                <Corners />
+                <div className="niche wide"><EventArt name={e.name} /></div>
+                <p className="caps gold">Wedding event · {String(i + 1).padStart(2, '0')}</p>
                 <h3>{e.name}</h3>
                 <p>{e.text}</p>
-                <p className="meta">{when(e.start)}<br />{e.place}</p>
-                <div className="row">
-                  <a href={directions(e.place)} target="_blank" rel="noopener noreferrer">Directions</a>
-                  <a href={calendar(e)} target="_blank" rel="noopener noreferrer">Add to calendar</a>
-                </div>
+                <ul>
+                  <li><b aria-hidden="true">📅</b>{date(e.start)}</li>
+                  <li><b aria-hidden="true">🕒</b>{clock(e.start)}</li>
+                  <li><b aria-hidden="true">📍</b>{e.place}</li>
+                </ul>
+                <a className="btn solid" href={directions(e.place)} target="_blank" rel="noopener noreferrer">Get Directions</a>
+                <a className="btn" href={calendar(e)} target="_blank" rel="noopener noreferrer">Add to Calendar</a>
               </article>
             ))}
           </div>
         </section>
-        <section><Head kicker="Kindly respond" title="Will you join us?" /><Rsvp /></section>
-        <footer className="reveal">
+
+        <section className="blush">
+          <Head kicker="Kindly respond" title="Will you be joining us?" text="We would love to know if you will celebrate with us." />
+          <Rsvp />
+        </section>
+
+        <section className="peach">
+          <Head kicker="Find your way" title="Our Venues" />
+          <Venues />
+        </section>
+
+        <section className="ivory closing"><Ornament /><p className="quote">“Two souls, one heart, one beautiful journey.”</p></section>
+
+        <footer>
           <Ganesha />
-          <p className="hindi" lang="sa">॥ शुभ विवाह ॥</p>
-          <h2>{wedding.groom.name} &amp; {wedding.bride.name}</h2>
+          <p className="script">{groom.name} &amp; {bride.name}</p>
           <p>Thank you for being part of our celebration.</p>
+          <p>{day(wedding.date)} · {wedding.city}</p>
+          <div className="diyas"><Diya /><Diya /><Diya /></div>
         </footer>
       </main>
     </>
