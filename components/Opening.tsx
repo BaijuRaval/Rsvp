@@ -1,7 +1,7 @@
 'use client';
 import { useRef, useState } from 'react';
 import gsap from 'gsap';
-import { Ganesha, Toran } from './Art';
+import { Swastik, Toran } from './Art';
 import { wedding } from '@/lib/config';
 
 export default function Opening({ onOpen }: { onOpen: () => void }) {
@@ -15,7 +15,7 @@ export default function Opening({ onOpen }: { onOpen: () => void }) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return setGone(true);
     const q = gsap.utils.selector(root);
     gsap.timeline({ onComplete: () => setGone(true) })
-      .to(q('.seal'), { rotate: 180, scale: 1.15, duration: 0.6, ease: 'power2.inOut' })
+      .to(q('.seal'), { scale: 1.15, duration: 0.6, ease: 'power2.inOut' })
       .to(q('.seal, .invocation, .names-closed, .toran'), { opacity: 0, scale: 1.6, duration: 0.4 })
       .to(q('.door.left'), { rotateY: -105, duration: 1.6, ease: 'power3.inOut' }, '-=0.1')
       .to(q('.door.right'), { rotateY: 105, duration: 1.6, ease: 'power3.inOut' }, '<')
@@ -28,7 +28,7 @@ export default function Opening({ onOpen }: { onOpen: () => void }) {
       <Toran />
       <p className="invocation hindi" lang="hi">॥ श्री गणेशाय नमः ॥</p>
       <button className="seal" onClick={open}>
-        <Ganesha />
+        <Swastik />
         <small>Tap to open</small>
       </button>
       <p className="names-closed">{wedding.groom.name} &amp; {wedding.bride.name}</p>
