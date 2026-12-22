@@ -25,7 +25,7 @@ export default function Invitation() {
     if (!opened || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     gsap.registerPlugin(ScrollTrigger);
     const ctx = gsap.context(() => {
-      gsap.from('.hero > *:not(.toran)', { opacity: 0, y: 40, duration: 1, stagger: 0.22, delay: 1.7, ease: 'power3.out' });
+      gsap.from('.hero > *:not(.toran)', { opacity: 0, y: 40, duration: 1, stagger: 0.22, delay: 0.3, ease: 'power3.out' });
       gsap.utils.toArray<HTMLElement>('.reveal').forEach((el) =>
         gsap.from(el, { opacity: 0, y: 48, duration: 0.9, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 90%' } }));
           }, root);
@@ -33,7 +33,7 @@ export default function Invitation() {
   }, [opened]);
   return (
     <>
-      <Opening onOpen={() => { setOpened(true); music.current?.play(); }} />
+      <Opening onStart={() => music.current?.play()} onOpen={() => setOpened(true)} />
       <Petals />
       <Music ref={music} />
       <main ref={root} inert={!opened}>
@@ -48,7 +48,7 @@ export default function Invitation() {
           <a className="scroll" href="#welcome">Scroll ↓</a>
         </section>
         <section id="welcome">
-          <div className="portrait reveal">{wedding.couplePhoto ? <img src={wedding.couplePhoto} alt="The couple" /> : <><img src="/art/mandap.webp" alt="Wedding mandap with marigolds" /><Couple /></>}</div>
+          <div className="portrait reveal">{wedding.couplePhoto ? <img src={wedding.couplePhoto} alt="The couple" /> : <video src="/video/couple.mp4" poster="/video/couple.jpg" autoPlay muted loop playsInline preload="metadata" aria-label="The couple under floating lanterns" />}</div>
           <div className="diyas reveal"><Diya /><Diya /><Diya /></div>
           <p className="welcome reveal">With happy hearts we invite you to celebrate with us. Your presence and blessings will make these days complete.</p>
         </section>

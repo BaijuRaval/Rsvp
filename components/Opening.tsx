@@ -1,37 +1,45 @@
 'use client';
-import { useRef, useState } from 'react';
-import gsap from 'gsap';
+import { useEffect, useRef, useState } from 'react';
 import { Swastik, Toran } from './Art';
 import { wedding } from '@/lib/config';
 
-export default function Opening({ onOpen }: { onOpen: () => void }) {
-  const root = useRef<HTMLDivElement>(null);
-  const [gone, setGone] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const open = () => {
-    if (busy) return;
-    setBusy(true);
+// Tap the swastik: the door video plays, then the invitation appears.
+export default function Opening({ onStart, onOpen }: { onStart: () => void; onOpen: () => void }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const timer = useRef<number>(undefined);
+  const [stage, setStage] = useState<'closed' | 'playing' | 'leaving' | 'gone'>('closed');
+  const finish = () => {
+    clearTimeout(timer.current);
     onOpen();
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return setGone(true);
-    const q = gsap.utils.selector(root);
-    gsap.timeline({ onComplete: () => setGone(true) })
-      .to(q('.seal'), { scale: 1.15, duration: 0.6, ease: 'power2.inOut' })
-      .to(q('.seal, .invocation, .names-closed, .toran'), { opacity: 0, scale: 1.6, duration: 0.4 })
-      .to(q('.door.left'), { rotateY: -105, duration: 1.6, ease: 'power3.inOut' }, '-=0.1')
-      .to(q('.door.right'), { rotateY: 105, duration: 1.6, ease: 'power3.inOut' }, '<')
-      .to(root.current, { opacity: 0, duration: 0.5 }, '-=0.5');
+    setStage((s) => (s === 'gone' ? s : 'leaving'));
+    timer.current = window.setTimeout(() => setStage('gone'), 700);
   };
-  if (gone) return null;
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const open = () => {
+    setStage('playing');
+    onStart();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return finish();
+    // Never leave a guest stuck if the video is slow or cannot play.
+    timer.current = window.setTimeout(finish, 12000);
+    video.current?.play().catch(finish);
+  };
+  if (stage === 'gone') return null;
   return (
-    <div className="opening" ref={root}>
-      {['left', 'right'].map((side) => <div key={side} className={`door ${side}`}><img src="/art/door.webp" alt="" /></div>)}
-      <Toran />
-      <p className="invocation hindi" lang="hi">॥ श्री गणेशाय नमः ॥</p>
-      <button className="seal" onClick={open}>
-        <Swastik />
-        <small>Tap to open</small>
-      </button>
-      <p className="names-closed">{wedding.groom.name} &amp; {wedding.bride.name}</p>
+    <div className={`opening ${stage}`}>
+      <video ref={video} src="/video/door.mp4" poster="/video/door.jpg" muted playsInline preload="auto" onEnded={finish} onError={finish} aria-hidden="true" />
+      {stage === 'closed' ? (
+        <>
+          <Toran />
+          <p className="invocation hindi" lang="hi">॥ श्री गणेशाय नमः ॥</p>
+          <button className="seal" onClick={open}>
+            <Swastik />
+            <small>Tap to open</small>
+          </button>
+          <p className="names-closed">{wedding.groom.name} &amp; {wedding.bride.name}</p>
+        </>
+      ) : (
+        <button className="skip" onClick={finish}>Skip</button>
+      )}
     </div>
   );
 }
