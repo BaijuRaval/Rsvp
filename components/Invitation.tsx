@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Couple, Diya, Divider, Ganesha, Mandala, Toran } from './Art';
+import { Couple, Diya, Divider, Ganesha, Toran } from './Art';
 import Countdown from './Countdown';
 import Gallery from './Gallery';
 import Music, { type MusicHandle } from './Music';
@@ -25,11 +25,10 @@ export default function Invitation() {
     if (!opened || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     gsap.registerPlugin(ScrollTrigger);
     const ctx = gsap.context(() => {
-      gsap.from('.hero > *:not(.mandala):not(.toran)', { opacity: 0, y: 40, duration: 1, stagger: 0.22, delay: 1.7, ease: 'power3.out' });
+      gsap.from('.hero > *:not(.toran)', { opacity: 0, y: 40, duration: 1, stagger: 0.22, delay: 1.7, ease: 'power3.out' });
       gsap.utils.toArray<HTMLElement>('.reveal').forEach((el) =>
         gsap.from(el, { opacity: 0, y: 48, duration: 0.9, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 90%' } }));
-      gsap.to('.hero .mandala', { yPercent: 25, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-    }, root);
+          }, root);
     return () => ctx.revert();
   }, [opened]);
   return (
@@ -39,7 +38,6 @@ export default function Invitation() {
       <Music ref={music} />
       <main ref={root} inert={!opened}>
         <section className="hero">
-          <Mandala className="mandala" />
           <Toran />
           <Ganesha />
           <p className="hindi" lang="hi">॥ श्री गणेशाय नमः ॥</p>
@@ -50,7 +48,7 @@ export default function Invitation() {
           <a className="scroll" href="#welcome">Scroll ↓</a>
         </section>
         <section id="welcome">
-          <div className="portrait reveal">{wedding.couplePhoto ? <img src={wedding.couplePhoto} alt="The couple" /> : <Couple />}</div>
+          <div className="portrait reveal">{wedding.couplePhoto ? <img src={wedding.couplePhoto} alt="The couple" /> : <><img src="/art/mandap.webp" alt="Wedding mandap with marigolds" /><Couple /></>}</div>
           <div className="diyas reveal"><Diya /><Diya /><Diya /></div>
           <p className="welcome reveal">With happy hearts we invite you to celebrate with us. Your presence and blessings will make these days complete.</p>
         </section>
@@ -66,6 +64,7 @@ export default function Invitation() {
         <section><Head kicker="A little surprise" title="Save the Date" /><div className="reveal"><ScratchCard /></div></section>
         <section><Head kicker="Counting down" title="Until we say yes" /><Countdown /></section>
         <section><Head kicker="Captured moments" title="Our Memories" /><Gallery /></section>
+        <section><img className="baraat reveal" src="/art/baraat.webp" alt="Painting of a royal wedding procession" /></section>
         <section>
           <Head kicker="Celebrations" title="Wedding Functions" />
           <div className="events">
